@@ -1,0 +1,16 @@
+name: svc
+on: [push]
+jobs:
+  corpus:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with: {submodules: recursive, fetch-depth: 200, fetch-tags: true}
+      - uses: actions/setup-go@v5
+        with: {go-version: stable, cache: false}
+      - run: sudo apt-get update && sudo apt-get install -y ninja-build && ./packaging/installer/install-required-packages.sh --dont-wait --non-interactive netdata
+      - run: |
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/opt/netdata -DDEFAULT_FEATURE_STATE=Off -DENABLE_DBENGINE=On -DENABLE_ML=Off -DENABLE_ACLK=Off -DENABLE_CLOUD=Off -DENABLE_H2O=Off -DENABLE_PLUGIN_GO=Off -DENABLE_DASHBOARD=Off -DENABLE_SENTRY=Off -DENABLE_LIBBACKTRACE=Off
+          ninja -C build && sudo ninja -C build install && sudo chown -R "$USER" /opt/netdata
+      - run: cd tests/query-corpus && QUERY_CORPUS_NETDATA=$GITHUB_WORKSPACE/build/netdata QUERY_CORPUS_SRC=$GITHUB_WORKSPACE/src go test -count=1 -v -run 'TestWeightsMCPBaseline|TestWeightsLimitMCP|TestCase023MCP|Manifest' .
