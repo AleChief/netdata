@@ -771,6 +771,10 @@
     "proves": "MCP aggregation accepts max, the avg alias and percentage, and echoes their canonical names"
   },
   {
+    "name": "CASE-023/mcp-invalid-time",
+    "proves": "MCP time parameters refuse a value that is not an RFC3339 datetime, a duration or a number of seconds, naming the parameter, instead of using its leading digits or the default"
+  },
+  {
     "name": "CASE-023/weights-invalid-options",
     "proves": "the public weights endpoint rejects a malformed expression instead of silently executing the default ==0 condition"
   },
@@ -1429,6 +1433,10 @@
   {
     "name": "W/limit-mcp",
     "proves": "MCP weights preserve caller default and minimum limits and descending raw scores while reporting exact-boundary truncation truthfully"
+  },
+  {
+    "name": "W/mcp-baseline",
+    "proves": "MCP find_correlated_metrics compares the query window with the requested baseline_after and baseline_before, absolute or relative to the query window, or with the preceding window when they are omitted, and refuses an inverted baseline"
   },
   {
     "name": "CASE-040/inverted-tier-retention",

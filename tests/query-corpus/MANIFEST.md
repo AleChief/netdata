@@ -173,6 +173,7 @@ set at the end.
 | CASE-023/mcp-invalid-aggregation | invalid MCP aggregation values return structured -32602 INVALID_PARAMS errors naming the parameter and listing exactly the advertised names without echoing a non-empty rejected string | n/a |  |
 | CASE-023/mcp-aggregation-null-missing | a present JSON null aggregation returns the established -32600 missing-parameter error | n/a |  |
 | CASE-023/mcp-aggregation-accepted-names | MCP aggregation accepts max, the avg alias and percentage, and echoes their canonical names | n/a |  |
+| CASE-023/mcp-invalid-time | MCP time parameters refuse a value that is not an RFC3339 datetime, a duration or a number of seconds, naming the parameter, instead of using its leading digits or the default | n/a |  |
 | CASE-023/weights-invalid-options | the public weights endpoint rejects a malformed expression instead of silently executing the default ==0 condition | n/a |  |
 | CASE-023/badge-invalid-options | the public badge endpoint rejects a malformed expression instead of silently rendering the default ==0 condition | n/a |  |
 | CASE-023/v1-data-invalid-options | the public v1 data endpoint rejects a malformed expression without allowing its HTTP 400 response to be cached | n/a |  |
@@ -348,6 +349,7 @@ set at the end.
 | W/limit-node-ties | equal weights select physical metrics by stable node and metric identity while retaining metadata for nodes without selected metrics | n/a |  |
 | W/v1-host-scope | v1 weights respect the URL-selected host while v2/v3 retain explicit multi-node scope | n/a |  |
 | W/limit-mcp | MCP weights preserve caller default and minimum limits and descending raw scores while reporting exact-boundary truncation truthfully | n/a |  |
+| W/mcp-baseline | MCP find_correlated_metrics compares the query window with the requested baseline_after and baseline_before, absolute or relative to the query window, or with the preceding window when they are omitted, and refuses an inverted baseline | n/a |  |
 | L1/storage-backend-signed-values | every tier0 backend preserves the exact signed numeric-gap-numeric fixture, including a negative value after a gap, both hot and after applicable DBENGINE restarts | n/a |  |
 | L1/storage-backend-signed-reset | every tier0 backend preserves RESET only on its signed reset sample, EMPTY only on gaps, and clears both flags on following ordinary samples | n/a |  |
 | L1/storage-backend-signed-anomaly-rate | every tier0 backend preserves the exact 100% anomaly rate of an R-only signed sample while gaps and surrounding A samples have zero anomaly rate | n/a |  |
