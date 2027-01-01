@@ -8,9 +8,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {ref: 7b0fe6aa0, name: old}
           - {ref: b40eb5724, name: new}
-          - {ref: b40eb5724, name: new-one-by-one}
     steps:
       - uses: actions/checkout@v4
         with: {fetch-depth: 200, fetch-tags: true}
@@ -21,4 +19,9 @@ jobs:
       - run: |
           cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/opt/netdata -DDEFAULT_FEATURE_STATE=Off -DENABLE_DBENGINE=On -DENABLE_ML=Off -DENABLE_ACLK=Off -DENABLE_CLOUD=Off -DENABLE_H2O=Off -DENABLE_PLUGIN_GO=Off -DENABLE_DASHBOARD=Off -DENABLE_SENTRY=Off -DENABLE_LIBBACKTRACE=Off
           ninja -C build && sudo ninja -C build install && sudo chown -R "$USER" /opt/netdata
-      - run: nproc; free -m; cd tests/query-corpus && export QUERY_CORPUS_NETDATA=$GITHUB_WORKSPACE/build/netdata QUERY_CORPUS_SRC=$GITHUB_WORKSPACE/src; if [ ${{ matrix.name }} = new-one-by-one ]; then for t in TestCase023MCPQueryMetricsContract TestWeightsLimitMCP TestWeightsLimit; do go test -count=1 -run "^$t\$" . | grep -vE '^ +--- ' | cut -c1-200 | tail -15; done; else go test -count=1 -run 'TestCase023|TestWeightsLimit' . | cut -c1-200 | tail -60; fi
+      - run: |
+          cd tests/query-corpus; export QUERY_CORPUS_NETDATA=$GITHUB_WORKSPACE/build/netdata QUERY_CORPUS_SRC=$GITHUB_WORKSPACE/src QUERY_CORPUS_KEEP=1
+          lscpu | head -20; df -h /tmp /dev/shm
+          mkdir -p /dev/shm/q /mnt/q 2>/dev/null || true
+          for d in /tmp /dev/shm/q; do echo "##### TMPDIR=$d"; TMPDIR=$d go test -count=1 -run '^TestWeightsLimitMCP$' . | cut -c1-200 | tail -12; done
+          r=$(ls -d /dev/shm/q/query-corpus-* | head -1); find $r -name '*.log' | head; find $r -name '*.conf' | head -3 | xargs tail -n 60; find $r -name '*.log' -size +0 | xargs tail -n 60 | cut -c1-400
